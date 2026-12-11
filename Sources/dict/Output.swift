@@ -16,22 +16,27 @@ func warn(_ message: String) {
     FileHandle.standardError.write(Data((message + "\n").utf8))
 }
 
-/// Prints a definition: wrapped, highlighted and paged on a terminal,
+/// One definition, with the dictionary it came from when known.
+struct Entry {
+    let source: String?
+    let text: String
+}
+
+/// Prints entries: wrapped, highlighted and paged on a terminal,
 /// plain text when piped.
-func show(_ raw: String) {
-    let formatted = DefinitionFormatter.format(raw)
-    guard stdoutIsTerminal else {
-        print(formatted)
-        return
-    }
+func show(_ entries: [Entry]) {
     let size = terminalSize()
-    var lines = Wrapper.wrap(formatted, columns: min(size.columns, 100))
-        .components(separatedBy: "\n")
-    if ProcessInfo.processInfo.environment["NO_COLOR"] == nil, !lines.isEmpty {
-        lines[0] = "\u{1B}[1m" + lines[0] + "\u{1B}[0m"
+    let color = stdoutIsTerminal && ProcessInfo.processInfo.environment["NO_COLOR"] == nil
+    let blocks = entries.map { entry -> String in
+        var body = DefinitionFormatter.format(entry.text)
+        if stdoutIsTerminal { body = Wrapper.wrap(body, columns: min(size.columns, 100)) }
+        guard let source = entry.source else { return body }
+        let title = "== \(source) =="
+        return (color ? "\u{1B}[1m\(title)\u{1B}[0m" : title) + "\n" + body
     }
-    let text = lines.joined(separator: "\n") + "\n"
-    if lines.count < size.rows - 1 || !page(text) {
+    let text = blocks.joined(separator: "\n\n") + "\n"
+    let rows = text.components(separatedBy: "\n").count
+    if !stdoutIsTerminal || rows < size.rows || !page(text) {
         print(text, terminator: "")
     }
 }

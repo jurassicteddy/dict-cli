@@ -1,22 +1,41 @@
 import AppKit
 import CoreServices
+import DictCore
 
-/// Looks up a term in the dictionaries enabled in Dictionary.app, in their
-/// order of preference. The public API returns the first match only.
-func definition(of term: String) -> String? {
+/// The public API: searches the dictionaries enabled in Dictionary.app and
+/// returns the first match only.
+func publicDefinition(of term: String) -> String? {
     let range = CFRange(location: 0, length: term.utf16.count)
     return DCSCopyTextDefinition(nil, term as CFString, range)?.takeRetainedValue() as String?
 }
 
-/// Spelling guesses that actually have a dictionary entry. The macOS spell
-/// checker has no Chinese or Japanese, so those terms get no guesses.
-func suggestions(for term: String, limit: Int = 5) -> [String] {
+func dictionaries(for selection: Selection) -> [ActiveDictionary] {
+    PrivateDictionaryServices.active.filter { selection.includes($0.pairs) }
+}
+
+/// One entry from every selected dictionary that has the term.
+func entries(for term: String, _ selection: Selection) -> [Entry] {
+    let found = dictionaries(for: selection).compactMap { dictionary in
+        PrivateDictionaryServices.definition(of: term, in: dictionary)
+            .map { Entry(source: dictionary.name, text: $0) }
+    }
+    // With no language filter, the public API is still a valid fallback: it
+    // covers sources not listed above, and a macOS without the private calls.
+    if found.isEmpty && selection.isAll, let text = publicDefinition(of: term) {
+        return [Entry(source: nil, text: text)]
+    }
+    return found
+}
+
+/// Spelling guesses that actually have an entry. The macOS spell checker has
+/// no Chinese or Japanese, so those terms get no guesses.
+func suggestions(for term: String, _ selection: Selection, limit: Int = 5) -> [String] {
     guard term.allSatisfy({ $0.isASCII }) else { return [] }
     let checker = NSSpellChecker.shared
     let range = NSRange(location: 0, length: term.utf16.count)
     let guesses = checker.guesses(forWordRange: range, in: term, language: "en",
                                   inSpellDocumentWithTag: 0) ?? []
-    return Array(guesses.lazy.filter { definition(of: $0) != nil }.prefix(limit))
+    return Array(guesses.lazy.filter { !entries(for: $0, selection).isEmpty }.prefix(limit))
 }
 
 func completions(for prefix: String) -> [String] {

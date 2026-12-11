@@ -4,13 +4,17 @@ import Foundation
 public enum Command: Equatable {
     case lookup(String)
     case open(String?)
+    /// `:from` / `:to`; nil means show the current choice.
+    case from(String?)
+    case to(String?)
+    case languages
     case history
     case help
     case quit
     case empty
     case unknown(String)
 
-    public static let names = [":open", ":history", ":help", ":quit"]
+    public static let names = [":from", ":to", ":langs", ":open", ":history", ":help", ":quit"]
 
     public static func parse(_ line: String) -> Command {
         let text = line.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -25,6 +29,9 @@ public enum Command: Equatable {
 
         switch name {
         case "open", "o": return .open(argument)
+        case "from": return .from(argument)
+        case "to": return .to(argument)
+        case "langs": return .languages
         case "history": return .history
         case "help", "h", "?": return .help
         case "quit", "q", "exit": return .quit

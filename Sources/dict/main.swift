@@ -3,16 +3,25 @@ import DictCore
 import Foundation
 
 let usage = """
-usage: dict              start the interactive prompt
-       dict <term>...    print one definition and exit
-       dict -h, --help   show this help
+usage: dict [options]              start the interactive prompt
+       dict [options] <term>...    print definitions and exit
+       dict --langs                list your dictionaries and language codes
+       dict -h, --help             show this help
 
+options:
+  --from <lang>   language of the word you look up (default: all)
+  --to <lang>     language of the explanation (default: all)
+
+Language codes: en, zh, zh-TW, zh-HK, ja, all, ...
 Searches the dictionaries enabled in Dictionary.app > Settings.
 Exit status: 0 found, 1 not found, 2 bad usage.
 """
 
 let promptHelp = """
 Type a word or phrase in any language you have a dictionary for.
+  :from [lang]   set the language you look up (en, zh, ja, all)
+  :to [lang]     set the language of the explanation
+  :langs         list your dictionaries and language codes
   :open [term]   show the term (default: last one) in Dictionary.app
   :history       list recent lookups
   :help          show this help
@@ -22,14 +31,41 @@ Tab completes English words and commands.
 
 signal(SIGPIPE, SIG_IGN)
 
+func listLanguages() {
+    let all = PrivateDictionaryServices.active
+    if all.isEmpty {
+        warn("Language selection is unavailable: could not list your dictionaries.")
+        return
+    }
+    let pairs = all.flatMap { $0.pairs }
+    print("--from: " + Set(pairs.map { $0.from }).sorted().joined(separator: ", "))
+    print("--to:   " + Set(pairs.map { $0.to }).sorted().joined(separator: ", "))
+    print()
+    for dictionary in all {
+        let directions = dictionary.pairs.map { "\($0.from)->\($0.to)" }
+        print("\(dictionary.name)  [\(directions.joined(separator: ", "))]")
+    }
+}
+
+/// Explains why a language choice matches nothing, or returns nil if it is fine.
+func problem(with selection: Selection) -> String? {
+    if selection.isAll || !dictionaries(for: selection).isEmpty { return nil }
+    if PrivateDictionaryServices.active.isEmpty {
+        return "Language selection is unavailable on this system. Use --from all --to all."
+    }
+    return "No active dictionary covers \(selection.label). See --langs or :langs."
+}
+
 @discardableResult
-func lookUp(_ term: String) -> Bool {
-    if let text = definition(of: term) {
-        show(text)
+func lookUp(_ term: String, _ selection: Selection) -> Bool {
+    let found = entries(for: term, selection)
+    if !found.isEmpty {
+        show(found)
         return true
     }
-    warn("No definition found for \"\(term)\".")
-    let close = suggestions(for: term)
+    let scope = selection.isAll ? "" : " in \(selection.label)"
+    warn("No definition found for \"\(term)\"\(scope).")
+    let close = suggestions(for: term, selection)
     if !close.isEmpty { warn("Did you mean: " + close.joined(separator: ", ") + "?") }
     return false
 }
@@ -65,7 +101,13 @@ struct History {
     }
 }
 
-func interactive() {
+func report(_ selection: Selection) {
+    print("Looking up: \(selection.label)")
+    if let message = problem(with: selection) { warn(message) }
+}
+
+func interactive(_ initial: Selection) {
+    var selection = initial
     let isTerminal = isatty(STDIN_FILENO) != 0
     var history = History()
     var last: String?
@@ -78,7 +120,8 @@ func interactive() {
 
     func nextLine() -> String? {
         guard isTerminal else { return readLine() }
-        guard let pointer = le_readline("dict> ") else { return nil }
+        let prompt = selection.isAll ? "dict> " : "dict[\(selection.label)]> "
+        guard let pointer = le_readline(prompt) else { return nil }
         defer { free(pointer) }
         return String(cString: pointer)
     }
@@ -91,7 +134,19 @@ func interactive() {
         case .lookup(let term):
             last = term
             history.add(term, save: isTerminal)
-            lookUp(term)
+            if let message = problem(with: selection) {
+                warn(message)
+            } else {
+                lookUp(term, selection)
+            }
+        case .from(let code):
+            if let code = code { selection.from = Selection.parse(code) }
+            report(selection)
+        case .to(let code):
+            if let code = code { selection.to = Selection.parse(code) }
+            report(selection)
+        case .languages:
+            listLanguages()
         case .open(let argument):
             guard let term = argument ?? last else {
                 warn("Nothing to open yet. Try :open <term>.")
@@ -114,21 +169,24 @@ func interactive() {
     if isTerminal { print() }
 }
 
-let arguments = Array(CommandLine.arguments.dropFirst())
-switch arguments.first {
-case nil:
-    interactive()
-case "-h", "--help":
+switch Invocation.parse(Array(CommandLine.arguments.dropFirst())) {
+case .help:
     print(usage)
-case let first? where first.hasPrefix("--") && first != "--":
-    warn("Unknown option \(first)\n\(usage)")
+case .listLanguages:
+    listLanguages()
+case .invalid(let message):
+    warn("\(message)\n\(usage)")
     exit(2)
-default:
-    let words = arguments.first == "--" ? Array(arguments.dropFirst()) : arguments
-    let term = words.joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
-    if term.isEmpty {
-        warn(usage)
+case .interactive(let selection):
+    if let message = problem(with: selection) {
+        warn(message)
         exit(2)
     }
-    exit(lookUp(term) ? 0 : 1)
+    interactive(selection)
+case .lookup(let term, let selection):
+    if let message = problem(with: selection) {
+        warn(message)
+        exit(2)
+    }
+    exit(lookUp(term, selection) ? 0 : 1)
 }

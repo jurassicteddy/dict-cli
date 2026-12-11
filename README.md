@@ -2,6 +2,8 @@
 
 An interactive command-line front end for macOS Dictionary.app.
 
+完整操作說明與 API 參考（繁體中文）：[docs/SOP.md](docs/SOP.md)
+
 ## Install
 
 ```sh
@@ -14,7 +16,9 @@ mkdir -p ~/.local/bin && cp .build/release/dict ~/.local/bin/
 ## Use
 
 ```sh
-dict serendipity     # one definition, then exit
+dict serendipity     # every matching dictionary, then exit
+dict --from ja --to en 勉強
+dict --langs         # your dictionaries and language codes
 dict 食べる
 dict ice cream
 dict                 # interactive prompt
@@ -23,6 +27,8 @@ dict                 # interactive prompt
 | At the prompt | Does |
 |---|---|
 | any word or phrase | look it up |
+| `:from [lang]`, `:to [lang]` | choose languages (`all` to reset) |
+| `:langs` | list dictionaries and language codes |
 | `:open [term]` | show it in Dictionary.app |
 | `:history` | list recent lookups (saved in `~/.dict_history`) |
 | `:help`, `:quit` | help; leave (also Ctrl-D) |
@@ -32,15 +38,16 @@ Long entries open in `less`; press `q` to return. Set `NO_COLOR` to disable bold
 
 ## Languages
 
-`dict` searches the dictionaries enabled in Dictionary.app > Settings. To add a
-language, enable its dictionary there. To change which one wins, drag it higher
-in that list.
+By default `dict` searches every dictionary enabled in Dictionary.app >
+Settings, in that order. `--from` and `--to` narrow the list.
 
 ## Limitations
 
-- Only the first matching dictionary's entry is returned (public API,
-  `DCSCopyTextDefinition`). Use `:open` to see all of them. For example, with a
-  Chinese dictionary ranked above an English one, `run` matches pinyin *rùn*.
+- Choosing dictionaries uses **private, undocumented** Dictionary Services
+  functions that a macOS update could break. Without them, plain lookups fall
+  back to the public `DCSCopyTextDefinition`.
+- Filtering is per dictionary: a two-way dictionary can answer in either
+  direction.
 - Spelling suggestions and Tab completion are English only.
 - Entries arrive as unstructured text; line breaks are a best-effort guess.
 
