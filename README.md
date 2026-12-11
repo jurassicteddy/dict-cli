@@ -7,8 +7,8 @@ Dictionary.app.
 Set them up under System Settings > General > Language & Region > Translation
 Languages (translation requires macOS 26 or later).
 
-*Note: machine translation is new and has not yet been verified with downloaded
-languages. Dictionary lookup is tested.*
+*Machine translation has been tested between English, Japanese and Traditional
+Chinese. Other languages have not been tested yet.*
 
 > [!IMPORTANT]
 > **macOS only.** `jtdict` is built on Apple's Dictionary Services, so it does not
@@ -96,6 +96,7 @@ jtdict --langs         # your dictionaries and language codes
 jtdict --to fr happy   # no French dictionary: machine translation
 jtdict 食べる
 jtdict ice cream
+jtdict The weather is nice today   # a sentence: machine translation
 jtdict                 # interactive prompt
 ```
 
@@ -119,7 +120,9 @@ Settings, in that order. `--from` and `--to` narrow the list.
 Where no dictionary covers a language, `jtdict` uses Apple's on-device
 translation (macOS 26 or later). Download the languages once in System Settings >
 General > Language & Region > Translation Languages. Chinese or Japanese input
-without `--to` shows every language your dictionaries use.
+without `--to` shows every language your dictionaries use. So does an English
+phrase of two or more words that no dictionary has; a single unknown word gets
+spelling suggestions instead.
 
 ## Limitations
 
