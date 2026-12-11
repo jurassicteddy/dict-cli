@@ -4,7 +4,25 @@ An interactive command-line front end for macOS Dictionary.app.
 
 完整操作說明與 API 參考（繁體中文）：[docs/SOP.md](docs/SOP.md)
 
+## Requirements
+
+macOS 13 or later. Building from source needs Xcode.
+
 ## Install
+
+From a release archive (download it and its `.sha256` file):
+
+```sh
+shasum -a 256 -c dict-*-macos-universal.tar.gz.sha256
+tar -xzf dict-*-macos-universal.tar.gz
+mkdir -p ~/.local/bin && cp dict-*-macos-universal/dict ~/.local/bin/
+```
+
+The binary is not notarized by Apple. If macOS blocks a downloaded copy, and
+you trust it, remove the quarantine flag:
+`xattr -d com.apple.quarantine ~/.local/bin/dict`
+
+From source:
 
 ```sh
 swift build -c release
@@ -56,3 +74,16 @@ Settings, in that order. `--from` and `--to` narrow the list.
 ```sh
 swift test
 ```
+
+## Package
+
+```sh
+scripts/package.sh      # writes dist/dict-<version>-macos-universal.tar.gz
+```
+
+Publishing steps: [docs/PUBLISHING.md](docs/PUBLISHING.md).
+
+## License
+
+[MIT](LICENSE). Dictionary content belongs to its respective publishers and is
+not part of this project.

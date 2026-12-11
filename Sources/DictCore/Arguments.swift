@@ -6,6 +6,7 @@ public enum Invocation: Equatable {
     case lookup(String, Selection)
     case listLanguages
     case help
+    case version
     case invalid(String)
 
     public static func parse(_ arguments: [String]) -> Invocation {
@@ -17,6 +18,7 @@ public enum Invocation: Equatable {
         while let argument = rest.popFirst() {
             switch argument {
             case "-h", "--help": return .help
+            case "--version": return .version
             case "--langs": return .listLanguages
             case "--from", "--to":
                 guard let value = rest.popFirst(), !value.hasPrefix("-") else {

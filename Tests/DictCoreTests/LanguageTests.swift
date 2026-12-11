@@ -51,6 +51,10 @@ final class ArgumentTests: XCTestCase {
         XCTAssertEqual(Invocation.parse(["--to", "ja"]), .interactive(Selection(to: "ja")))
     }
 
+    func testVersion() {
+        XCTAssertEqual(Invocation.parse(["--version"]), .version)
+    }
+
     func testDoubleDash() {
         XCTAssertEqual(Invocation.parse(["--", "--to"]), .lookup("--to", Selection()))
     }

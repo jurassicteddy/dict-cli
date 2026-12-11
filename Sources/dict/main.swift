@@ -7,6 +7,7 @@ usage: dict [options]              start the interactive prompt
        dict [options] <term>...    print definitions and exit
        dict --langs                list your dictionaries and language codes
        dict -h, --help             show this help
+       dict --version              show the version
 
 options:
   --from <lang>   language of the word you look up (default: all)
@@ -172,6 +173,8 @@ func interactive(_ initial: Selection) {
 switch Invocation.parse(Array(CommandLine.arguments.dropFirst())) {
 case .help:
     print(usage)
+case .version:
+    print("dict \(dictVersion)")
 case .listLanguages:
     listLanguages()
 case .invalid(let message):

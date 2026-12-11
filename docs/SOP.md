@@ -13,10 +13,10 @@
 
 ### 步驟二：安裝
 
-需要 Xcode。
+需要 Xcode。以下指令都在專案資料夾（原始碼所在位置）中執行。
 
 ```sh
-cd ~/Documents/dict-cli
+cd dict-cli                 # 換成你的專案資料夾路徑
 swift build -c release
 mkdir -p ~/.local/bin && cp .build/release/dict ~/.local/bin/
 ```
@@ -116,8 +116,7 @@ printf 'apple\nbanana\n' | dict                # 逐行查詢
 ### 步驟八：更新與移除
 
 ```sh
-# 修改程式後：測試、重新建置、覆蓋安裝
-cd ~/Documents/dict-cli
+# 修改程式後：在專案資料夾中測試、重新建置、覆蓋安裝
 swift test && swift build -c release && cp .build/release/dict ~/.local/bin/
 
 # 移除程式與查詢紀錄
