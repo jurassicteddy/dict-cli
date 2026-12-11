@@ -46,20 +46,31 @@ public enum Planner {
         return ["zh-hant"]
     }
 
+    /// Whether the term is several words long, as opposed to a single word
+    /// that may just be misspelled.
+    public static func isPhrase(_ term: String) -> Bool {
+        term.split(whereSeparator: { $0.isWhitespace }).count > 1
+    }
+
     /// The translations still needed.
     /// - `answered`: pairs of the dictionaries whose entries are being shown.
     /// - `available`: pairs of all the user's dictionaries.
+    /// - `unknownPhrase`: the term is several words that no dictionary has.
     ///
-    /// For English, a direction counts as covered if any dictionary offers it,
-    /// so a misspelled word is not sent to the translator. Otherwise it counts
-    /// only if an entry was actually found.
+    /// For a single English word, a direction counts as covered if any
+    /// dictionary offers it, so a misspelled word is not sent to the translator.
+    /// For an unknown phrase, and for other languages, it counts only if an
+    /// entry was actually found.
     public static func gaps(sources: [String], from: String?, to: String?, setup: [String],
-                            answered: [LanguagePair], available: [LanguagePair]) -> [LanguagePair] {
+                            answered: [LanguagePair], available: [LanguagePair],
+                            unknownPhrase: Bool = false) -> [LanguagePair] {
         var result: [LanguagePair] = []
         for source in sources {
-            // With no language chosen, English input needs no translation.
-            if to == nil && from == nil && source == "en" { continue }
-            let covered = source == "en" ? available : answered
+            let isEnglish = source == "en"
+            // With no language chosen, English the dictionaries can handle
+            // needs no translation.
+            if to == nil && from == nil && isEnglish && !unknownPhrase { continue }
+            let covered = isEnglish && !unknownPhrase ? available : answered
             for target in to.map({ [canonical($0)] }) ?? setup where target != source {
                 let has = covered.contains {
                     canonical($0.from) == source && canonical($0.to) == target

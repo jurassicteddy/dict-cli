@@ -14,9 +14,10 @@ final class PlannerTests: XCTestCase {
     private let setup = ["zh-hant", "en", "ja"]
 
     private func gaps(_ sources: [String], from: String? = nil, to: String? = nil,
-                      answered: [LanguagePair] = []) -> [LanguagePair] {
+                      answered: [LanguagePair] = [],
+                      unknownPhrase: Bool = false) -> [LanguagePair] {
         Planner.gaps(sources: sources, from: from, to: to, setup: setup,
-                     answered: answered, available: all)
+                     answered: answered, available: all, unknownPhrase: unknownPhrase)
     }
 
     func testSetupLanguagesMergeVariants() {
@@ -57,5 +58,22 @@ final class PlannerTests: XCTestCase {
 
     func testMisspelledEnglishIsNotTranslated() {
         XCTAssertEqual(gaps(["en"], to: "ja"), [])
+    }
+
+    func testPhraseDetection() {
+        XCTAssertTrue(Planner.isPhrase("The weather is nice today"))
+        XCTAssertTrue(Planner.isPhrase("I agree"))
+        XCTAssertFalse(Planner.isPhrase("recieve"))
+        XCTAssertFalse(Planner.isPhrase("  happy  "))
+        XCTAssertFalse(Planner.isPhrase(""))
+    }
+
+    func testUnknownEnglishPhraseIsTranslated() {
+        XCTAssertEqual(gaps(["en"], to: "ja", unknownPhrase: true), [pair("en", "ja")])
+        XCTAssertEqual(gaps(["en"], from: "en", unknownPhrase: true),
+                       [pair("en", "zh-hant"), pair("en", "ja")])
+        XCTAssertEqual(gaps(["en"], unknownPhrase: true),
+                       [pair("en", "zh-hant"), pair("en", "ja")])
+        XCTAssertEqual(gaps(["en"], to: "en", unknownPhrase: true), [])
     }
 }

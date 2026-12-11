@@ -51,9 +51,11 @@ func translations(of term: String, _ selection: Selection,
     if active.isEmpty { return ([], []) }
 
     let sources = Planner.sourceLanguages(of: term, from: selection.from, hits: result.hits)
+    let unknownPhrase = Planner.isPhrase(term) && result.hits.isEmpty && result.entries.isEmpty
     let gaps = Planner.gaps(sources: sources, from: selection.from, to: selection.to,
                             setup: Planner.setupLanguages(active),
-                            answered: result.answered, available: Array(active.joined()))
+                            answered: result.answered, available: Array(active.joined()),
+                            unknownPhrase: unknownPhrase)
     var entries: [Entry] = []
     var notes: [String] = []
     var missing: [String] = []
