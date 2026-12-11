@@ -8,6 +8,7 @@ First version.
 - Language selection with `--from`, `--to`, `:from`, `:to` and `--langs`.
 - Spelling suggestions and Tab completion (English), history, paging.
 - `--version`.
+- Homebrew formula `jtdict` in `jurassicteddy/homebrew-tap`.
 - Apple Translation fills in languages no dictionary covers (macOS 26+), so
   Chinese and Japanese input shows every configured language.
 - Traditional Chinese usage guide in `docs/SOP.md`.

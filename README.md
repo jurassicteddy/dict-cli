@@ -22,7 +22,25 @@ to the dictionary publishers.
 - Xcode, to build from source
 - Optional: macOS 26 or later for machine translation
 
-### Option 1: build from source
+### Option 1: Homebrew
+
+> This works only once this repository and
+> [homebrew-tap](https://github.com/jurassicteddy/homebrew-tap) are public.
+> While they are private, build from source (option 2).
+
+```sh
+brew tap jurassicteddy/tap
+brew install jurassicteddy/tap/jtdict
+```
+
+The package is called `jtdict`; the command is `dict`. It cannot be installed
+together with Homebrew's own `dict` formula. Update with
+`brew update && brew upgrade jtdict`, and remove with `brew uninstall jtdict`.
+
+If you also copied a build to `~/.local/bin`, that copy may take precedence;
+delete it with `rm ~/.local/bin/dict`.
+
+### Option 2: build from source
 
 ```sh
 git clone https://github.com/jurassicteddy/dict-cli.git
@@ -31,7 +49,7 @@ swift build -c release
 mkdir -p ~/.local/bin && cp .build/release/dict ~/.local/bin/
 ```
 
-### Option 2: download a release
+### Option 3: download a release
 
 Available once a release has been published. Download the archive and its
 `.sha256` file from the Releases page, then:

@@ -13,6 +13,17 @@
 
 ### 步驟二：安裝
 
+**方法一：Homebrew**（需等 `dict-cli` 與 `homebrew-tap` 兩個儲存庫都公開後才能使用）
+
+```sh
+brew tap jurassicteddy/tap
+brew install jurassicteddy/tap/jtdict
+```
+
+套件名稱是 `jtdict`，指令仍是 `dict`。它無法與 Homebrew 內建的 `dict` 套件同時安裝。更新：`brew update && brew upgrade jtdict`；移除：`brew uninstall jtdict`。
+
+**方法二：從原始碼建置**
+
 需要 Xcode。以下指令都在專案資料夾（原始碼所在位置）中執行。
 
 ```sh

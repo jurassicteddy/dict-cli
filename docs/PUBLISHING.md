@@ -17,6 +17,18 @@ When you are satisfied, use Settings > General > Danger Zone > Change
 visibility. The demo in `docs/media` contains short excerpts of commercial
 dictionaries; decide whether to keep it first.
 
+Do the same for `jurassicteddy/homebrew-tap`, then check that Homebrew can
+install it:
+
+```sh
+brew tap jurassicteddy/tap
+brew install jurassicteddy/tap/jtdict
+brew test jtdict
+```
+
+This cannot work while `dict-cli` is private: Homebrew downloads source in a
+sandbox that has no access to your GitHub sign-in.
+
 ## 4. Release
 
 1. Set the version in `Sources/DictCore/Version.swift`.
@@ -30,6 +42,9 @@ git push origin v0.1.0
 
 The **Release** workflow tests, packages and attaches the archive and its
 checksum to a new GitHub release.
+
+4. In `homebrew-tap`, set `revision` in `Formula/jtdict.rb` to the tagged commit
+   (`git rev-parse v0.1.0`) and `version` to match, then commit and push.
 
 ## Notes
 
