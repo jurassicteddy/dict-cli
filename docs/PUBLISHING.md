@@ -1,50 +1,21 @@
-# Publishing to GitHub
+# Publishing
 
-Nothing here has been run yet. Replace `YOUR_NAME` and `ID+YOUR_NAME` with your
-own values.
+The code is in the private repository `jurassicteddy/dict-cli`. Commits use the
+GitHub no-reply email address.
 
-## 1. Hide your email address (before the first push)
+## 1. Check the license
 
-The existing commits carry a personal email address. GitHub gives you a private
-one under Settings > Emails ("Keep my email addresses private"). It looks like
-`ID+YOUR_NAME@users.noreply.github.com`.
+`LICENSE` names `jurassicteddy` as the copyright holder.
 
-This rewrites every commit, so do it only before anything has been pushed:
+## 2. Check the build
 
-```sh
-git config user.name  "YOUR_NAME"
-git config user.email "ID+YOUR_NAME@users.noreply.github.com"
-git rebase --root --exec 'git commit --amend --no-edit --reset-author'
-git log --format='%an <%ae> | %cn <%ce>'    # check: no personal address left
-```
+Confirm that the latest **CI** run under the Actions tab passes.
 
-Old commits stay in your local reflog but are not pushed.
+## 3. Make the repository public
 
-## 2. Check the license
-
-`LICENSE` names `jurassicteddy` as the copyright holder. Change it if you want
-another name.
-
-## 3. Create the repository and push
-
-With the GitHub CLI (`brew install gh`, then `gh auth login`):
-
-```sh
-gh repo create dict-cli --private --source=. --remote=origin --push
-```
-
-Or create an empty repository on github.com, then:
-
-```sh
-git remote add origin https://github.com/YOUR_NAME/dict-cli.git
-git push -u origin main
-```
-
-Pushing workflow files over HTTPS with a personal access token needs the
-`workflow` scope.
-
-Check that the **CI** run under the Actions tab passes. Make the repository
-public when you are satisfied.
+When you are satisfied, use Settings > General > Danger Zone > Change
+visibility. The demo in `docs/media` contains short excerpts of commercial
+dictionaries; decide whether to keep it first.
 
 ## 4. Release
 

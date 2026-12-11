@@ -25,7 +25,7 @@ to the dictionary publishers.
 ### Option 1: build from source
 
 ```sh
-git clone https://github.com/YOUR_NAME/dict-cli.git
+git clone https://github.com/jurassicteddy/dict-cli.git
 cd dict-cli
 swift build -c release
 mkdir -p ~/.local/bin && cp .build/release/dict ~/.local/bin/
