@@ -2,6 +2,10 @@
 
 An interactive command-line front end for macOS Dictionary.app.
 
+> [!IMPORTANT]
+> **macOS only.** `dict` is built on Apple's Dictionary Services, so it does not
+> run on Linux or Windows.
+
 ![Demo: looking up English, Japanese and Chinese words with dict](docs/media/demo.gif)
 
 [MP4 version](docs/media/demo.mp4). Definitions are shortened; their text belongs
@@ -9,13 +13,28 @@ to the dictionary publishers.
 
 完整操作說明與 API 參考（繁體中文）：[docs/SOP.md](docs/SOP.md)
 
-## Requirements
+## Install (macOS only)
 
-macOS 13 or later. Building from source needs Xcode.
+### Requirements
 
-## Install
+- **macOS 13 or later**, on Apple Silicon or Intel
+- At least one dictionary enabled in Dictionary.app > Settings
+- Xcode, to build from source
+- Optional: macOS 26 or later for machine translation
 
-From a release archive (download it and its `.sha256` file):
+### Option 1: build from source
+
+```sh
+git clone https://github.com/YOUR_NAME/dict-cli.git
+cd dict-cli
+swift build -c release
+mkdir -p ~/.local/bin && cp .build/release/dict ~/.local/bin/
+```
+
+### Option 2: download a release
+
+Available once a release has been published. Download the archive and its
+`.sha256` file from the Releases page, then:
 
 ```sh
 shasum -a 256 -c dict-*-macos-universal.tar.gz.sha256
@@ -27,14 +46,26 @@ The binary is not notarized by Apple. If macOS blocks a downloaded copy, and
 you trust it, remove the quarantine flag:
 `xattr -d com.apple.quarantine ~/.local/bin/dict`
 
-From source:
+### Check the installation
+
+`~/.local/bin` must be on your `PATH`. If `dict` is not found, run:
 
 ```sh
-swift build -c release
-mkdir -p ~/.local/bin && cp .build/release/dict ~/.local/bin/
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
 ```
 
-`~/.local/bin` must be on your `PATH`.
+Then:
+
+```sh
+dict --version
+dict serendipity
+```
+
+### Uninstall
+
+```sh
+rm ~/.local/bin/dict ~/.dict_history
+```
 
 ## Use
 
