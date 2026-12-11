@@ -135,6 +135,7 @@ without `--to` shows every language your dictionaries use.
 
 ```sh
 swift test
+jtdict intelligence
 ```
 
 ## Package
