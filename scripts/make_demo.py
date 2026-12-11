@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Renders docs/media/demo.mp4 and demo.gif from real `dict` output.
+"""Renders docs/media/demo.mp4 and demo.gif from real `jtdict` output.
 
 Needs ffmpeg, Pillow, a release build and the dictionaries shown below.
 Definitions are cut to a short excerpt, because their text belongs to the
@@ -14,7 +14,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-DICT = ROOT / ".build/release/dict"
+DICT = ROOT / ".build/release/jtdict"
 OUT = ROOT / "docs/media"
 
 WIDTH, HEIGHT = 960, 600
@@ -94,7 +94,7 @@ class Movie:
         draw.rectangle([0, 0, WIDTH, 40], fill=BAR)
         for i, color in enumerate([(255, 95, 86), (255, 189, 46), (39, 201, 63)]):
             draw.ellipse([18 + i * 22, 14, 30 + i * 22, 26], fill=color)
-        title = "dict  ·  " + self.caption
+        title = "jtdict  ·  " + self.caption
         draw.text(((WIDTH - MONO.getlength(title)) / 2, 10), title, font=MONO, fill=DIM)
 
         visible = self.lines[-ROWS:]
@@ -152,36 +152,36 @@ def main():
         m = Movie(folder)
 
         m.clear("macOS Dictionary.app in your terminal")
-        m.type("$ ", "dict serendipity")
+        m.type("$ ", "jtdict serendipity")
         m.show(excerpt(run("serendipity")[0], keep=["譯典通", "New Oxford"]), 3.5)
 
         m.clear("choose the languages")
-        m.type("$ ", "dict --from ja --to en 勉強")
+        m.type("$ ", "jtdict --from ja --to en 勉強")
         m.show(excerpt(run("--from", "ja", "--to", "en", "勉強")[0]), 3.0)
 
         m.clear("Traditional Chinese")
-        m.type("$ ", "dict 電腦")
+        m.type("$ ", "jtdict 電腦")
         m.show(excerpt(run("電腦")[0]), 3.5)
 
         m.clear("Japanese")
-        m.type("$ ", "dict 食べる")
+        m.type("$ ", "jtdict 食べる")
         m.show(excerpt(run("食べる")[0]), 3.5)
 
         m.clear("spelling suggestions")
-        m.type("$ ", "dict serendipty")
+        m.type("$ ", "jtdict serendipty")
         errors = run("serendipty")[1].strip().split("\n")
         m.show([(line, YELLOW) for line in errors], 3.0)
 
         m.clear("interactive mode")
-        m.type("$ ", "dict")
-        m.show([("dict: type a word, :help for commands, Ctrl-D to quit.", DIM)], 0.8)
-        m.type("dict> ", ":from en")
+        m.type("$ ", "jtdict")
+        m.show([("jtdict: type a word, :help for commands, Ctrl-D to quit.", DIM)], 0.8)
+        m.type("jtdict> ", ":from en")
         m.show([("Looking up: en->all", DIM)], 0.8)
-        m.type("dict[en->all]> ", ":to ja")
+        m.type("jtdict[en->all]> ", ":to ja")
         m.show([("Looking up: en->ja", DIM)], 0.8)
-        m.type("dict[en->ja]> ", "happy")
+        m.type("jtdict[en->ja]> ", "happy")
         m.show(excerpt(run("--from", "en", "--to", "ja", "happy")[0], keep=["ウィズダム"]), 3.0)
-        m.type("dict[en->ja]> ", ":quit")
+        m.type("jtdict[en->ja]> ", ":quit")
         m.frame(2.0)
 
         m.write()

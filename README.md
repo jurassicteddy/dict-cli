@@ -1,6 +1,6 @@
-# dict
+# jtdict
 
-**Select your translation languages in macOS System Settings, and `dict` makes
+**Select your translation languages in macOS System Settings, and `jtdict` makes
 them available in your terminal**, alongside the dictionaries you've enabled in
 Dictionary.app.
 
@@ -8,10 +8,10 @@ Set them up under System Settings > General > Language & Region > Translation
 Languages (translation requires macOS 26 or later).
 
 > [!IMPORTANT]
-> **macOS only.** `dict` is built on Apple's Dictionary Services, so it does not
+> **macOS only.** `jtdict` is built on Apple's Dictionary Services, so it does not
 > run on Linux or Windows.
 
-![Demo: looking up English, Japanese and Chinese words with dict](docs/media/demo.gif)
+![Demo: looking up English, Japanese and Chinese words with jtdict](docs/media/demo.gif)
 
 [MP4 version](docs/media/demo.mp4). Definitions are shortened; their text belongs
 to the dictionary publishers.
@@ -38,12 +38,11 @@ brew tap jurassicteddy/tap
 brew install jurassicteddy/tap/jtdict
 ```
 
-The package is called `jtdict`; the command is `dict`. It cannot be installed
-together with Homebrew's own `dict` formula. Update with
-`brew update && brew upgrade jtdict`, and remove with `brew uninstall jtdict`.
+Update with `brew update && brew upgrade jtdict`, and remove with
+`brew uninstall jtdict`.
 
 If you also copied a build to `~/.local/bin`, that copy may take precedence;
-delete it with `rm ~/.local/bin/dict`.
+delete it with `rm ~/.local/bin/jtdict`.
 
 ### Option 2: build from source
 
@@ -51,7 +50,7 @@ delete it with `rm ~/.local/bin/dict`.
 git clone https://github.com/jurassicteddy/dict-cli.git
 cd dict-cli
 swift build -c release
-mkdir -p ~/.local/bin && cp .build/release/dict ~/.local/bin/
+mkdir -p ~/.local/bin && cp .build/release/jtdict ~/.local/bin/
 ```
 
 ### Option 3: download a release
@@ -60,18 +59,18 @@ Available once a release has been published. Download the archive and its
 `.sha256` file from the Releases page, then:
 
 ```sh
-shasum -a 256 -c dict-*-macos-universal.tar.gz.sha256
-tar -xzf dict-*-macos-universal.tar.gz
-mkdir -p ~/.local/bin && cp dict-*-macos-universal/dict ~/.local/bin/
+shasum -a 256 -c jtdict-*-macos-universal.tar.gz.sha256
+tar -xzf jtdict-*-macos-universal.tar.gz
+mkdir -p ~/.local/bin && cp jtdict-*-macos-universal/jtdict ~/.local/bin/
 ```
 
 The binary is not notarized by Apple. If macOS blocks a downloaded copy, and
 you trust it, remove the quarantine flag:
-`xattr -d com.apple.quarantine ~/.local/bin/dict`
+`xattr -d com.apple.quarantine ~/.local/bin/jtdict`
 
 ### Check the installation
 
-`~/.local/bin` must be on your `PATH`. If `dict` is not found, run:
+`~/.local/bin` must be on your `PATH`. If `jtdict` is not found, run:
 
 ```sh
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
@@ -80,26 +79,26 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
 Then:
 
 ```sh
-dict --version
-dict serendipity
+jtdict --version
+jtdict serendipity
 ```
 
 ### Uninstall
 
 ```sh
-rm ~/.local/bin/dict ~/.dict_history
+rm ~/.local/bin/jtdict ~/.jtdict_history
 ```
 
 ## Use
 
 ```sh
-dict serendipity     # every matching dictionary, then exit
-dict --from ja --to en 勉強
-dict --langs         # your dictionaries and language codes
-dict --to fr happy   # no French dictionary: machine translation
-dict 食べる
-dict ice cream
-dict                 # interactive prompt
+jtdict serendipity     # every matching dictionary, then exit
+jtdict --from ja --to en 勉強
+jtdict --langs         # your dictionaries and language codes
+jtdict --to fr happy   # no French dictionary: machine translation
+jtdict 食べる
+jtdict ice cream
+jtdict                 # interactive prompt
 ```
 
 | At the prompt | Does |
@@ -108,7 +107,7 @@ dict                 # interactive prompt
 | `:from [lang]`, `:to [lang]` | choose languages (`all` to reset) |
 | `:langs` | list dictionaries and language codes |
 | `:open [term]` | show it in Dictionary.app |
-| `:history` | list recent lookups (saved in `~/.dict_history`) |
+| `:history` | list recent lookups (saved in `~/.jtdict_history`) |
 | `:help`, `:quit` | help; leave (also Ctrl-D) |
 | Tab | complete English words and commands |
 
@@ -116,10 +115,10 @@ Long entries open in `less`; press `q` to return. Set `NO_COLOR` to disable bold
 
 ## Languages
 
-By default `dict` searches every dictionary enabled in Dictionary.app >
+By default `jtdict` searches every dictionary enabled in Dictionary.app >
 Settings, in that order. `--from` and `--to` narrow the list.
 
-Where no dictionary covers a language, `dict` uses Apple's on-device
+Where no dictionary covers a language, `jtdict` uses Apple's on-device
 translation (macOS 26 or later). Download the languages once in System Settings >
 General > Language & Region > Translation Languages. Chinese or Japanese input
 without `--to` shows every language your dictionaries use.
@@ -143,7 +142,7 @@ swift test
 ## Package
 
 ```sh
-scripts/package.sh      # writes dist/dict-<version>-macos-universal.tar.gz
+scripts/package.sh      # writes dist/jtdict-<version>-macos-universal.tar.gz
 ```
 
 Publishing steps: [docs/PUBLISHING.md](docs/PUBLISHING.md).

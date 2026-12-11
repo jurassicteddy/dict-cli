@@ -3,11 +3,11 @@ import DictCore
 import Foundation
 
 let usage = """
-usage: dict [options]              start the interactive prompt
-       dict [options] <term>...    print definitions and exit
-       dict --langs                list your dictionaries and language codes
-       dict -h, --help             show this help
-       dict --version              show the version
+usage: jtdict [options]            start the interactive prompt
+       jtdict [options] <term>...  print definitions and exit
+       jtdict --langs              list your dictionaries and language codes
+       jtdict -h, --help           show this help
+       jtdict --version            show the version
 
 options:
   --from <lang>   language of the word you look up (default: all)
@@ -100,7 +100,7 @@ let completer: le_completer = { prefix, count in
 
 /// Lookups are saved between sessions, newest last.
 struct History {
-    let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".dict_history")
+    let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".jtdict_history")
     private(set) var terms: [String] = []
 
     init() {
@@ -132,12 +132,12 @@ func interactive(_ initial: Selection) {
     if isTerminal {
         le_init(completer)
         history.terms.forEach { le_add_history($0) }
-        print("dict: type a word, :help for commands, Ctrl-D to quit.")
+        print("jtdict: type a word, :help for commands, Ctrl-D to quit.")
     }
 
     func nextLine() -> String? {
         guard isTerminal else { return readLine() }
-        let prompt = selection.isAll ? "dict> " : "dict[\(selection.label)]> "
+        let prompt = selection.isAll ? "jtdict> " : "jtdict[\(selection.label)]> "
         guard let pointer = le_readline(prompt) else { return nil }
         defer { free(pointer) }
         return String(cString: pointer)
@@ -190,7 +190,7 @@ switch Invocation.parse(Array(CommandLine.arguments.dropFirst())) {
 case .help:
     print(usage)
 case .version:
-    print("dict \(dictVersion)")
+    print("jtdict \(dictVersion)")
 case .listLanguages:
     listLanguages()
 case .invalid(let message):

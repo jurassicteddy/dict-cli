@@ -21,5 +21,5 @@ jobs:
         run: |
           mkdir smoke
           tar -xzf dist/*.tar.gz -C smoke
-          smoke/*/dict --version
-          smoke/*/dict --help
+          smoke/*/jtdict --version
+          smoke/*/jtdict --help

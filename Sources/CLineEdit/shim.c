@@ -36,7 +36,7 @@ void le_init(le_completer completer) {
     setlocale(LC_CTYPE, "");
     if (strcmp(nl_langinfo(CODESET), "UTF-8") != 0) setlocale(LC_CTYPE, "en_US.UTF-8");
     user_completer = completer;
-    rl_readline_name = "dict";
+    rl_readline_name = "jtdict";
     rl_initialize();
     rl_attempted_completion_function = complete;
 }

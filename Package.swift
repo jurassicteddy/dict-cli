@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "dict",
+    name: "jtdict",
     platforms: [.macOS(.v13)],
     targets: [
         .target(name: "CLineEdit", linkerSettings: [.linkedLibrary("edit")]),
         .target(name: "DictCore"),
-        .executableTarget(name: "dict", dependencies: ["DictCore", "CLineEdit"]),
+        .executableTarget(name: "jtdict", dependencies: ["DictCore", "CLineEdit"]),
         .testTarget(name: "DictCoreTests", dependencies: ["DictCore"]),
     ]
 )

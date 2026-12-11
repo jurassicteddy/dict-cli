@@ -48,6 +48,6 @@ checksum to a new GitHub release.
 
 ## Notes
 
-- `dict` calls private Apple functions, so it cannot go on the Mac App Store.
+- `jtdict` calls private Apple functions, so it cannot go on the Mac App Store.
 - The binary is only ad-hoc signed. Notarizing it needs a paid Apple Developer
   account.
