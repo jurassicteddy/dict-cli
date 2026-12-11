@@ -45,8 +45,8 @@ delete it with `rm ~/.local/bin/jtdict`.
 ### Option 2: build from source
 
 ```sh
-git clone https://github.com/jurassicteddy/dict-cli.git
-cd dict-cli
+git clone https://github.com/jurassicteddy/jtdict.git
+cd jtdict
 swift build -c release
 mkdir -p ~/.local/bin && cp .build/release/jtdict ~/.local/bin/
 ```
@@ -54,7 +54,7 @@ mkdir -p ~/.local/bin && cp .build/release/jtdict ~/.local/bin/
 ### Option 3: download a release
 
 Download the archive and its `.sha256` file from the
-[Releases page](https://github.com/jurassicteddy/dict-cli/releases), then:
+[Releases page](https://github.com/jurassicteddy/jtdict/releases), then:
 
 ```sh
 shasum -a 256 -c jtdict-*-macos-universal.tar.gz.sha256

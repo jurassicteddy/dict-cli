@@ -1,6 +1,6 @@
 # Releasing
 
-The project is public at `jurassicteddy/dict-cli`, with a Homebrew formula in
+The project is public at `jurassicteddy/jtdict`, with a Homebrew formula in
 `jurassicteddy/homebrew-tap`.
 
 ## New version

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 (2026-12-11)
+
+- English phrases that no dictionary has are now machine-translated; before,
+  they gave "No definition found".
+- Machine translation tested between English, Japanese and Traditional Chinese.
+- The repository is renamed from `dict-cli` to `jtdict`.
+
 ## 0.1.0 (2026-12-11)
 
 First version.

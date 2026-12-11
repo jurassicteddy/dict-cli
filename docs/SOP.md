@@ -26,7 +26,7 @@ brew install jurassicteddy/tap/jtdict
 需要 Xcode。以下指令都在專案資料夾（原始碼所在位置）中執行。
 
 ```sh
-cd dict-cli                 # 換成你的專案資料夾路徑
+cd jtdict                   # 換成你的專案資料夾路徑
 swift build -c release
 mkdir -p ~/.local/bin && cp .build/release/jtdict ~/.local/bin/
 ```
@@ -220,7 +220,7 @@ defaults read com.apple.DictionaryServices DCSActiveDictionaries
 
 ## 3. 限制
 
-- **機器翻譯尚未驗證**：目前尚未在已下載翻譯語言的環境中實際測試；辭典查詢功能已測試。
+- **機器翻譯測試範圍**：目前僅實測英文、日文與繁體中文之間的翻譯；其他語言尚未測試。字典查無的英文詞組（兩個字以上）會改用機器翻譯。
 - **機器翻譯不是辭典**：通常只給一個詞或短句，沒有詞性、例句或多重詞義，單字翻譯也可能選錯意思。
 - **語言標示修正**：雙語辭典回報的其中一個方向是「A → A」（例如譯典通回報中文→中文，實際以英文解釋）。當同一本辭典同時有 A → A 與 B → A 時，`jtdict` 會將前者視為 A → B。這是依實測推斷的規則。
 - **以整本辭典為單位篩選**：雙向辭典被選中後，兩個方向的詞條都可能出現。
