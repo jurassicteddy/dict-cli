@@ -13,18 +13,68 @@ func dictionaries(for selection: Selection) -> [ActiveDictionary] {
     PrivateDictionaryServices.active.filter { selection.includes($0.pairs) }
 }
 
-/// One entry from every selected dictionary that has the term.
-func entries(for term: String, _ selection: Selection) -> [Entry] {
-    let found = dictionaries(for: selection).compactMap { dictionary in
-        PrivateDictionaryServices.definition(of: term, in: dictionary)
-            .map { Entry(source: dictionary.name, text: $0) }
+/// What the dictionaries have for a term.
+struct DictionaryResult {
+    /// Entries from the selected dictionaries.
+    var entries: [Entry] = []
+    /// Language pairs of the dictionaries behind those entries.
+    var answered: [LanguagePair] = []
+    /// Pairs of every dictionary that has the term, selected or not.
+    var hits: [[LanguagePair]] = []
+}
+
+func search(_ term: String, _ selection: Selection) -> DictionaryResult {
+    var result = DictionaryResult()
+    for dictionary in PrivateDictionaryServices.active {
+        guard let text = PrivateDictionaryServices.definition(of: term, in: dictionary)
+        else { continue }
+        result.hits.append(dictionary.pairs)
+        if selection.includes(dictionary.pairs) {
+            result.entries.append(Entry(source: dictionary.name, text: text))
+            result.answered += dictionary.pairs
+        }
     }
     // With no language filter, the public API is still a valid fallback: it
     // covers sources not listed above, and a macOS without the private calls.
-    if found.isEmpty && selection.isAll, let text = publicDefinition(of: term) {
-        return [Entry(source: nil, text: text)]
+    if result.entries.isEmpty && selection.isAll, let text = publicDefinition(of: term) {
+        result.entries = [Entry(source: nil, text: text)]
     }
-    return found
+    return result
+}
+
+/// Machine translations for the languages the dictionaries did not cover.
+/// `notes` explains any that could not be made.
+func translations(of term: String, _ selection: Selection,
+                  _ result: DictionaryResult) -> (entries: [Entry], notes: [String]) {
+    // Without the dictionary list we cannot tell what is missing.
+    let active = PrivateDictionaryServices.active.map { $0.pairs }
+    if active.isEmpty { return ([], []) }
+
+    let sources = Planner.sourceLanguages(of: term, from: selection.from, hits: result.hits)
+    let gaps = Planner.gaps(sources: sources, from: selection.from, to: selection.to,
+                            setup: Planner.setupLanguages(active),
+                            answered: result.answered, available: Array(active.joined()))
+    var entries: [Entry] = []
+    var notes: [String] = []
+    var missing: [String] = []
+    for pair in gaps {
+        let label = "\(Translator.identifier(pair.from)) -> \(Translator.identifier(pair.to))"
+        switch Translator.translate(term, pair) {
+        case .translated(let text):
+            entries.append(Entry(source: "Apple Translation (machine) \(label)", text: text))
+        case .notDownloaded:
+            missing.append(label)
+        case .unsupported:
+            notes.append("No dictionary or translation available for \(label).")
+        case .failed(let reason):
+            notes.append("Translation \(label) failed: \(reason)")
+        }
+    }
+    if !missing.isEmpty {
+        notes.append("Not downloaded yet: \(missing.joined(separator: ", ")). Get the languages in "
+            + "System Settings > General > Language & Region > Translation Languages.")
+    }
+    return (entries, notes)
 }
 
 /// Spelling guesses that actually have an entry. The macOS spell checker has
@@ -35,7 +85,7 @@ func suggestions(for term: String, _ selection: Selection, limit: Int = 5) -> [S
     let range = NSRange(location: 0, length: term.utf16.count)
     let guesses = checker.guesses(forWordRange: range, in: term, language: "en",
                                   inSpellDocumentWithTag: 0) ?? []
-    return Array(guesses.lazy.filter { !entries(for: $0, selection).isEmpty }.prefix(limit))
+    return Array(guesses.lazy.filter { !search($0, selection).entries.isEmpty }.prefix(limit))
 }
 
 func completions(for prefix: String) -> [String] {

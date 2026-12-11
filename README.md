@@ -37,6 +37,7 @@ mkdir -p ~/.local/bin && cp .build/release/dict ~/.local/bin/
 dict serendipity     # every matching dictionary, then exit
 dict --from ja --to en 勉強
 dict --langs         # your dictionaries and language codes
+dict --to fr happy   # no French dictionary: machine translation
 dict 食べる
 dict ice cream
 dict                 # interactive prompt
@@ -58,6 +59,11 @@ Long entries open in `less`; press `q` to return. Set `NO_COLOR` to disable bold
 
 By default `dict` searches every dictionary enabled in Dictionary.app >
 Settings, in that order. `--from` and `--to` narrow the list.
+
+Where no dictionary covers a language, `dict` uses Apple's on-device
+translation (macOS 26 or later). Download the languages once in System Settings >
+General > Language & Region > Translation Languages. Chinese or Japanese input
+without `--to` shows every language your dictionaries use.
 
 ## Limitations
 

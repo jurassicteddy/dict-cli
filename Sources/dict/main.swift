@@ -13,7 +13,8 @@ options:
   --from <lang>   language of the word you look up (default: all)
   --to <lang>     language of the explanation (default: all)
 
-Language codes: en, zh, zh-TW, zh-HK, ja, all, ...
+Language codes: en, zh, zh-TW, zh-HK, ja, all, fr, ko, ... (see --langs)
+Where no dictionary covers a language, Apple Translation is used (macOS 26+).
 Searches the dictionaries enabled in Dictionary.app > Settings.
 Exit status: 0 found, 1 not found, 2 bad usage.
 """
@@ -46,6 +47,10 @@ func listLanguages() {
         let directions = dictionary.pairs.map { "\($0.from)->\($0.to)" }
         print("\(dictionary.name)  [\(directions.joined(separator: ", "))]")
     }
+    if !Translator.languages.isEmpty {
+        print("\nAlso by machine translation (Apple Translation):")
+        print(Translator.languages.joined(separator: ", "))
+    }
 }
 
 /// Explains why a language choice matches nothing, or returns nil if it is fine.
@@ -54,16 +59,27 @@ func problem(with selection: Selection) -> String? {
     if PrivateDictionaryServices.active.isEmpty {
         return "Language selection is unavailable on this system. Use --from all --to all."
     }
-    return "No active dictionary covers \(selection.label). See --langs or :langs."
+    // No dictionary covers it, so every chosen language must be translatable
+    // or be one the dictionaries know.
+    let known = Set(PrivateDictionaryServices.active.flatMap { $0.pairs }
+        .flatMap { [Planner.canonical($0.from), Planner.canonical($0.to)] })
+        .union(Translator.languages)
+    let chosen = [selection.from, selection.to].compactMap { $0 }
+    if !Translator.languages.isEmpty
+        && chosen.allSatisfy({ known.contains(Planner.canonical($0)) }) { return nil }
+    return "No dictionary or translation covers \(selection.label). See --langs or :langs."
 }
 
 @discardableResult
 func lookUp(_ term: String, _ selection: Selection) -> Bool {
-    let found = entries(for: term, selection)
-    if !found.isEmpty {
-        show(found)
-        return true
-    }
+    let result = search(term, selection)
+    let translated = translations(of: term, selection, result)
+    let found = result.entries + translated.entries
+    if !found.isEmpty { show(found) }
+    fflush(stdout)
+    translated.notes.forEach(warn)
+    if !found.isEmpty { return true }
+
     let scope = selection.isAll ? "" : " in \(selection.label)"
     warn("No definition found for \"\(term)\"\(scope).")
     let close = suggestions(for: term, selection)
