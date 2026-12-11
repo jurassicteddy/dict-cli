@@ -7,6 +7,9 @@ Dictionary.app.
 Set them up under System Settings > General > Language & Region > Translation
 Languages (translation requires macOS 26 or later).
 
+*Note: machine translation is new and has not yet been verified with downloaded
+languages. Dictionary lookup is tested.*
+
 > [!IMPORTANT]
 > **macOS only.** `jtdict` is built on Apple's Dictionary Services, so it does not
 > run on Linux or Windows.
@@ -29,12 +32,7 @@ to the dictionary publishers.
 
 ### Option 1: Homebrew
 
-> This works only once this repository and
-> [homebrew-tap](https://github.com/jurassicteddy/homebrew-tap) are public.
-> While they are private, build from source (option 2).
-
 ```sh
-brew tap jurassicteddy/tap
 brew install jurassicteddy/tap/jtdict
 ```
 
@@ -55,8 +53,8 @@ mkdir -p ~/.local/bin && cp .build/release/jtdict ~/.local/bin/
 
 ### Option 3: download a release
 
-Available once a release has been published. Download the archive and its
-`.sha256` file from the Releases page, then:
+Download the archive and its `.sha256` file from the
+[Releases page](https://github.com/jurassicteddy/dict-cli/releases), then:
 
 ```sh
 shasum -a 256 -c jtdict-*-macos-universal.tar.gz.sha256

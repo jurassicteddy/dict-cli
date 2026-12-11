@@ -13,10 +13,9 @@
 
 ### 步驟二：安裝
 
-**方法一：Homebrew**（需等 `dict-cli` 與 `homebrew-tap` 兩個儲存庫都公開後才能使用）
+**方法一：Homebrew**
 
 ```sh
-brew tap jurassicteddy/tap
 brew install jurassicteddy/tap/jtdict
 ```
 
@@ -221,6 +220,7 @@ defaults read com.apple.DictionaryServices DCSActiveDictionaries
 
 ## 3. 限制
 
+- **機器翻譯尚未驗證**：目前尚未在已下載翻譯語言的環境中實際測試；辭典查詢功能已測試。
 - **機器翻譯不是辭典**：通常只給一個詞或短句，沒有詞性、例句或多重詞義，單字翻譯也可能選錯意思。
 - **語言標示修正**：雙語辭典回報的其中一個方向是「A → A」（例如譯典通回報中文→中文，實際以英文解釋）。當同一本辭典同時有 A → A 與 B → A 時，`jtdict` 會將前者視為 A → B。這是依實測推斷的規則。
 - **以整本辭典為單位篩選**：雙向辭典被選中後，兩個方向的詞條都可能出現。
