@@ -145,6 +145,12 @@ scripts/package.sh      # writes dist/jtdict-<version>-macos-universal.tar.gz
 
 Publishing steps: [docs/PUBLISHING.md](docs/PUBLISHING.md).
 
+## Contributors
+
+- [@jurassicteddy](https://github.com/jurassicteddy): author and maintainer
+- [Claude](https://github.com/claude) (Anthropic's AI model): co-wrote the code
+  and documentation
+
 ## License
 
 [MIT](LICENSE). Dictionary content belongs to its respective publishers and is
