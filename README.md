@@ -2,6 +2,11 @@
 
 An interactive command-line front end for macOS Dictionary.app.
 
+![Demo: looking up English, Japanese and Chinese words with dict](docs/media/demo.gif)
+
+[MP4 version](docs/media/demo.mp4). Definitions are shortened; their text belongs
+to the dictionary publishers.
+
 完整操作說明與 API 參考（繁體中文）：[docs/SOP.md](docs/SOP.md)
 
 ## Requirements
