@@ -1,6 +1,11 @@
 # dict
 
-An interactive command-line front end for macOS Dictionary.app.
+**Select your translation languages in macOS System Settings, and `dict` makes
+them available in your terminal**, alongside the dictionaries you've enabled in
+Dictionary.app.
+
+Set them up under System Settings > General > Language & Region > Translation
+Languages (translation requires macOS 26 or later).
 
 > [!IMPORTANT]
 > **macOS only.** `dict` is built on Apple's Dictionary Services, so it does not
